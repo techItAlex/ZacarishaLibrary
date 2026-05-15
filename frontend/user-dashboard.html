@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zacarisha Library - Dashboard</title>
+    <link rel="stylesheet" href="css/fantasy-theme.css">
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h2>📚 Zacarisha</h2>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#home" class="nav-item active" onclick="showPage('home')">
+                <span class="icon">🏠</span> Home
+            </a>
+            <a href="#shelf" class="nav-item" onclick="showPage('shelf')">
+                <span class="icon">📖</span> Shelf
+            </a>
+            <div class="sub-nav" id="shelfSub" style="display:none;">
+                <a href="#available" onclick="showShelfTab('available')">Available Books</a>
+                <a href="#borrowed" onclick="showShelfTab('borrowed')">Borrowed Books</a>
+            </div>
+            <a href="#fees" class="nav-item" onclick="showPage('fees')">
+                <span class="icon">💰</span> Fees
+            </a>
+            <a href="#profile" class="nav-item" onclick="showPage('profile')">
+                <span class="icon">👤</span> Profile
+            </a>
+            <a href="#" class="nav-item" onclick="logout()">
+                <span class="icon">🚪</span> Logout
+            </a>
+        </nav>
+        <div class="sidebar-footer">
+            <p id="userName">Welcome!</p>
+            <p class="user-stats">
+                <span id="borrowCount">0</span>/5 books borrowed
+            </p>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- HOME PAGE -->
+        <div id="homePage" class="page active">
+            <div class="welcome-banner">
+                <h1>Welcome to Zacarisha Library Book Service</h1>
+                <p>Your gateway to knowledge and imagination</p>
+            </div>
+            
+            <div style="background:rgba(201,160,85,0.1); border:2px solid var(--gold-dark); border-radius:15px; padding:30px; margin-bottom:40px;">
+                <h2 style="font-family:'Cinzel',serif; color:var(--text-gold); margin-bottom:20px;">📚 How It Works</h2>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:20px;">
+                    <div>
+                        <h3 style="color:var(--gold-light); font-family:'Cinzel',serif; margin-bottom:10px;">1. Browse & Borrow</h3>
+                        <p style="color:rgba(228,197,137,0.8);">Choose from our collection and borrow for 1-7 days</p>
+                    </div>
+                    <div>
+                        <h3 style="color:var(--gold-light); font-family:'Cinzel',serif; margin-bottom:10px;">2. Admin Returns</h3>
+                        <p style="color:rgba(228,197,137,0.8);">Visit library or contact admin to return books</p>
+                    </div>
+                    <div>
+                        <h3 style="color:var(--gold-light); font-family:'Cinzel',serif; margin-bottom:10px;">3. Rate & Review</h3>
+                        <p style="color:rgba(228,197,137,0.8);">After return, rate your experience (1-5 stars)</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="action-btn" onclick="showPage('shelf'); showShelfTab('available');">
+                    <span class="big-icon">📚</span>
+                    <h3>Browse Available Books</h3>
+                    <p>Explore our collection</p>
+                </button>
+                <button class="action-btn" onclick="showPage('shelf'); showShelfTab('borrowed');">
+                    <span class="big-icon">📖</span>
+                    <h3>My Borrowed Books</h3>
+                    <p>View your active borrows</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- SHELF PAGE -->
+        <div id="shelfPage" class="page">
+            <div class="page-header">
+                <h1>📖 My Shelf</h1>
+                <div class="shelf-tabs">
+                    <button class="tab-btn active" onclick="showShelfTab('available')">Available Books</button>
+                    <button class="tab-btn" onclick="showShelfTab('borrowed')">Borrowed Books</button>
+                </div>
+            </div>
+
+            <!-- AVAILABLE BOOKS TAB -->
+            <div id="availableTab" class="shelf-tab active">
+                <div class="filter-bar">
+                    <label for="sortFilter">Sort by:</label>
+                    <select id="sortFilter" onchange="applySorting()">
+                        <option value="most-borrowed">Most Borrowed</option>
+                        <option value="genre">By Genre</option>
+                        <option value="alphabetical">Alphabetical</option>
+                    </select>
+                </div>
+
+                <div id="booksContent"></div>
+            </div>
+
+            <!-- BORROWED BOOKS TAB -->
+            <div id="borrowedTab" class="shelf-tab">
+                <div id="borrowedContent"></div>
+            </div>
+        </div>
+
+        <!-- FEES PAGE -->
+        <div id="feesPage" class="page">
+            <div class="page-header">
+                <h1>💰 My Fees</h1>
+            </div>
+            <div id="feesContent"></div>
+        </div>
+
+        <!-- PROFILE PAGE -->
+        <div id="profilePage" class="page">
+            <div class="page-header">
+                <h1>👤 My Profile</h1>
+            </div>
+            <div id="profileContent"></div>
+        </div>
+    </div>
+
+    <!-- BORROW MODAL -->
+    <div id="borrowModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeBorrowModal()">&times;</span>
+            <h2>Borrow Book</h2>
+            <p id="modalBookTitle"></p>
+            <p id="modalBookFee"></p>
+            <div class="form-group">
+                <label for="borrowDays">Number of days (1-7):</label>
+                <input type="number" id="borrowDays" min="1" max="7" value="7">
+            </div>
+            <p id="totalFeeDisplay"></p>
+            <button onclick="confirmBorrow()" class="btn btn-primary">Confirm Borrow</button>
+        </div>
+    </div>
+
+    <!-- RATING MODAL -->
+    <div id="ratingModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeRatingModal()">&times;</span>
+            <h2>Rate This Book</h2>
+            <p id="ratingBookTitle"></p>
+            <div class="star-rating">
+                <span class="star" onclick="setRating(1)">⭐</span>
+                <span class="star" onclick="setRating(2)">⭐</span>
+                <span class="star" onclick="setRating(3)">⭐</span>
+                <span class="star" onclick="setRating(4)">⭐</span>
+                <span class="star" onclick="setRating(5)">⭐</span>
+            </div>
+            <button onclick="submitRating()" class="btn btn-primary">Submit Rating</button>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
