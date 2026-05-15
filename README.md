@@ -358,5 +358,9 @@ javac -cp "lib/mysql-connector-j-9.6.0.jar" -d ../out model/*.java dao/*.java se
 cd C:\Users\Alex\ZacarishaLibrary_COMPLETE_FINAL
 java -cp "out;lib/mysql-connector-j-9.6.0.jar" SimpleServer
 
+git add .
+git commit -m "update message"
+git push
+
 C:\Users\Alex\ZacarishaLibrary_COMPLETE_FINAL
 
